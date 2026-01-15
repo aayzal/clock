@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora Clock with Stars</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(120deg, #0f172a, #1e293b);
+    animation: aurora 14s infinite alternate;
+    font-family: Arial, sans-serif;
+}
+
+/* AURORA BACKGROUND */
+@keyframes aurora {
+    0% {
+        filter: hue-rotate(0deg);
+    }
+    100% {
+        filter: hue-rotate(80deg);
+    }
+}
+
+/* STARS */
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle 2s infinite ease-in-out alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.3; }
+    to   { opacity: 1; }
+}
+
+/* CLOCK */
+.clock {
+    width: min(80vw, 320px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #26263b, #141423);
+    border: 3px solid #6ea8ff;
+    box-shadow: 0 0 30px #6ea8ff;
+    position: relative;
+    z-index: 2;
+    transition: background 1s, box-shadow 1s, border-color 1s;
+}
+
+/* CENTER */
+.center {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 15px white;
+    z-index: 10;
+}
+
+/* NUMBERS */
+.number {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transform: rotate(var(--r));
+    padding-top: 6%;
+}
+
+.number span {
+    display: inline-block;
+    transform: rotate(calc(-1 * var(--r)));
+    color: #e0e7ff;
+    font-size: clamp(14px, 4vw, 18px);
+}
+
+/* HANDS */
+.hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom;
+    transform: translateX(-50%);
+    border-radius: 6px;
+}
+
+.hour {
+    width: 6px;
+    height: 25%;
+    background: white;
+    box-shadow: 0 0 10px white;
+}
+
+.minute {
+    width: 4px;
+    height: 35%;
+}
+
+.second {
+    width: 2px;
+    height: 42%;
+    background: #ff4d6d;
+    box-shadow: 0 0 15px #ff4d6d;
+}
+</style>
+</head>
+
+<body>
+
+<!-- STARS LAYER -->
+<div class="stars" id="stars"></div>
+
+<!-- CLOCK -->
+<div class="clock" id="clock">
+    <div class="hand hour" id="hour"></div>
+    <div class="hand minute" id="minute"></div>
+    <div class="hand second" id="second"></div>
+    <div class="center"></div>
+
+    <div class="number" style="--r:0deg"><span>12</span></div>
+    <div class="number" style="--r:30deg"><span>1</span></div>
+    <div class="number" style="--r:60deg"><span>2</span></div>
+    <div class="number" style="--r:90deg"><span>3</span></div>
+    <div class="number" style="--r:120deg"><span>4</span></div>
+    <div class="number" style="--r:150deg"><span>5</span></div>
+    <div class="number" style="--r:180deg"><span>6</span></div>
+    <div class="number" style="--r:210deg"><span>7</span></div>
+    <div class="number" style="--r:240deg"><span>8</span></div>
+    <div class="number" style="--r:270deg"><span>9</span></div>
+    <div class="number" style="--r:300deg"><span>10</span></div>
+    <div class="number" style="--r:330deg"><span>11</span></div>
+</div>
+
+<script>
+/* CREATE STARS */
+const starContainer = document.getElementById("stars");
+
+for (let i = 0; i < 120; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+
+    const size = Math.random() * 2 + 1;
+    star.style.width = size + "px";
+    star.style.height = size + "px";
+
+    star.style.top = Math.random() * 100 + "%";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.animationDuration = (Math.random() * 3 + 2) + "s";
+
+    starContainer.appendChild(star);
+}
+
+/* CLOCK + COLOR */
+function updateClock() {
+    const now = new Date();
+    const s = now.getSeconds();
+    const m = now.getMinutes();
+    const h = now.getHours();
+
+    second.style.transform = `translateX(-50%) rotate(${s * 6}deg)`;
+    minute.style.transform = `translateX(-50%) rotate(${m * 6 + s * 0.1}deg)`;
+    hour.style.transform   = `translateX(-50%) rotate(${(h % 12) * 30 + m * 0.5}deg)`;
+
+    let main, bg1, bg2;
+
+    if (h >= 6 && h < 12) {
+        main = "#6ea8ff"; bg1 = "#1e3a8a"; bg2 = "#020617";
+    } else if (h >= 12 && h < 18) {
+        main = "#4ade80"; bg1 = "#14532d"; bg2 = "#022c22";
+    } else if (h >= 18 && h < 21) {
+        main = "#fb923c"; bg1 = "#7c2d12"; bg2 = "#020617";
+    } else {
+        main = "#a78bfa"; bg1 = "#2e1065"; bg2 = "#020617";
+    }
+
+    clock.style.borderColor = main;
+    clock.style.boxShadow = `0 0 30px ${main}`;
+    clock.style.background = `radial-gradient(circle, ${bg1}, ${bg2})`;
+
+    minute.style.background = main;
+    minute.style.boxShadow = `0 0 15px ${main}`;
+
+    document.body.style.background =
+        `linear-gradient(120deg, ${bg1}, ${main}, ${bg2})`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+
+</body>
+</html>
